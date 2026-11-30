@@ -1,6 +1,6 @@
 {
   "name": "project-index",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "Информационная система мониторинга адаптации и активности студентов",
   "type": "module",
   "scripts": {
