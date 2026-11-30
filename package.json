@@ -1,3 +1,17 @@
-"scripts": {
-"test": "node --test"
+{
+  "name": "project-index",
+  "version": "1.0.0",
+  "description": "Информационная система мониторинга адаптации и активности студентов",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/**/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage tests/**/*.test.js"
+  },
+  "keywords": [
+    "student-monitoring",
+    "adaptation",
+    "university"
+  ],
+  "author": "Team PROJECT INDEX",
+  "license": "MIT"
 }
