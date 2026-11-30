@@ -1,3 +1,4 @@
+//
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareEnvironment } from '../test-support/ref10-env.mjs';
