@@ -65,7 +65,7 @@ describe('Frontend UI & Refactoring Tests — Анна Ширяева (Семи�
       surveyId: 'brs',
       score: 65,
       maxScore: 100,
-      answers:
+      answers: [0, 1, 2]
     });
 
     authService.login('201', 'ббб');
