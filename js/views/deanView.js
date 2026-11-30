@@ -18,20 +18,6 @@ window.setDeanGroupFilter = groupId => {
     }
 };
 
-// Глобальный обработчик фильтрации таблицы партнёров (из макета)
-window.filterDeanPartners = filterType => {
-    const rows = document.querySelectorAll('#dean-partners-table tr[data-zero]');
-    rows.forEach(row => {
-        const isZero = row.getAttribute('data-zero') === '1';
-        row.style.display = (filterType === 'all' || (filterType === 'zero' && isZero)) ? '' : 'none';
-    });
-    const btnAll = document.getElementById('btn-pt-all');
-    const btnZero = document.getElementById('btn-pt-zero');
-    if (btnAll && btnZero) {
-        btnAll.className = filterType === 'all' ? 'on' : '';
-        btnZero.className = filterType === 'zero' ? 'on' : '';
-    }
-};
 
 export function renderDeanView(tab, user) {
     const kpi = analyticsService.getOverallKPI(user);
@@ -164,43 +150,8 @@ export function renderDeanView(tab, user) {
         `;
     }
 
-    // 3. Эффективность партнёров
-    if (tab === 'partners') {
-        const partners = [
-            ['Партнёр Х', 0],
-            ['Яндекс.Практикум', 312],
-            ['VK Education', 204],
-            ['Хакатоны.рф', 158]
-        ];
 
-        const rows = partners.map(([name, count]) => `
-            <tr class="${count === 0 ? 'z' : ''}" data-zero="${count === 0 ? '1' : '0'}">
-                <td><b>${name}</b></td>
-                <td>${count} из 1000</td>
-                <td>${count === 0 ? tg('Нулевая активность — расторгнуть договор', 'r') : tg('Договор продлить', 'g')}</td>
-            </tr>
-        `).join('');
-
-        return `
-            ${head('Эффективность партнёров', 'Решения по договорам принимаются по пороговой активности студентов')}
-            <div class="c">
-                <div class="row" style="margin-bottom:12px">
-                    <h2 style="margin:0">Показатели за семестр</h2>
-                    <div class="seg">
-                        <button id="btn-pt-all" class="on" onclick="filterDeanPartners('all')">Все партнёры</button>
-                        <button id="btn-pt-zero" onclick="filterDeanPartners('zero')">С нулевой активностью</button>
-                    </div>
-                </div>
-                <table id="dean-partners-table">
-                    <tr><th>Партнёр</th><th>Активных студентов</th><th>Рекомендация</th></tr>
-                    ${rows}
-                </table>
-                <div class="note r">Партнёр Х: активность = 0 (порог ≥ 50). Подготовлено основание для расторжения договора.</div>
-            </div>
-        `;
-    }
-
-    // 4. Отчёты
+    // 3. Отчёты
     if (tab === 'reports') {
         return rep(user);
     }
