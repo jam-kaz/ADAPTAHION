@@ -25,4 +25,4 @@ test('Семь экранов и компоненты интерфейса', () 
    assert.equal(head('A', 'B'), '<h1>A</h1><p class="sub">B</p>');
    assert.equal(tg('OK', 'g'), '<span class="tag g">OK</span>');
 });
-EOF
+
