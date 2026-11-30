@@ -1,0 +1,22 @@
+name: Frontend Tests (Seminar 10)
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ refactor/SEM10-frontend-structure-cleanup ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачать код репозитория
+        uses: actions/checkout@v4
+
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Запустить автотесты фронтенда
+        run: npm test
