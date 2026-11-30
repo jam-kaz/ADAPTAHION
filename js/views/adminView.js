@@ -1,5 +1,4 @@
 import { db } from '../store/db.js';
-import { PARTNERS } from '../store/contentData.js';
 import { ROLE_CONFIG } from '../config/permissions.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { T, head, tg, sw, ints, evs } from '../components/uiKit.js';
@@ -158,7 +157,7 @@ export function renderAdminView(tab, user) {
         `;
     }
 
-    // 5. Журнал аудита и партнёры
+        // 5. Журнал аудита
     if (tab === 'audit') {
         const logRows = logs.map(l => `
             <tr>
@@ -168,29 +167,13 @@ export function renderAdminView(tab, user) {
             </tr>
         `).join('');
 
-        const partnerRows = PARTNERS.map(p => `
-            <tr class="${p.activeCount === 0 ? 'z' : ''}">
-                <td><b>${p.name}</b></td>
-                <td>${p.category}</td>
-                <td>${p.activeCount} / ${p.quota}</td>
-                <td>${p.activeCount === 0 ? tg('Нулевая активность', 'r') : tg('Активен', 'g')}</td>
-            </tr>
-        `).join('');
-
         return `
-            ${head('Журнал аудита и партнёры', 'История действий пользователей в системе и контроль активности партнёрских программ')}
-            <div class="c" style="margin-bottom:16px">
+            ${head('Журнал аудита', 'История действий пользователей в системе')}
+            <div class="c">
                 <h2>Журнал событий безопасности и действий (${logs.length})</h2>
                 <table>
                     <tr><th>Время</th><th>Пользователь</th><th>Действие</th></tr>
                     ${logRows}
-                </table>
-            </div>
-            <div class="c">
-                <h2>Партнёрские программы</h2>
-                <table>
-                    <tr><th>Партнёр</th><th>Направление</th><th>Вовлечено</th><th>Статус</th></tr>
-                    ${partnerRows}
                 </table>
             </div>
         `;
