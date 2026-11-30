@@ -1,4 +1,3 @@
-
 name: Project CI
 
 on:
@@ -37,3 +36,4 @@ jobs:
           else
             echo "Tests not added yet"
           fi
+          
