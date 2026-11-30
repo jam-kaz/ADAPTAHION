@@ -98,7 +98,6 @@ export const rep = r => `
         <table>
             <tr><th>Отчёт</th><th>Дата</th><th>Формат</th></tr>
             <tr><td>Вовлечённость, сентябрь</td><td>01.10.2026</td><td>PDF</td></tr>
-            <tr><td>Эффективность партнёров, Q3</td><td>15.09.2026</td><td>PDF / Excel</td></tr>
         </table>
     </div>
 `;
