@@ -1,6 +1,17 @@
 import { db } from '../store/db.js';
 import { getAllowedGroups } from '../config/permissions.js';
 
+function calculateAverage(items, getValue) {
+    return items.length
+        ? Math.round(
+            items.reduce(
+                (sum, item) => sum + getValue(item),
+                0
+            ) / items.length
+        )
+        : 0;
+}
+
 class AnalyticsService {
     // Сводка по доступным пользователю группам
     getGroupsSummary(user) {
@@ -19,17 +30,17 @@ class AnalyticsService {
                 : 0;
 
             // Средний балл по всем пройденным тестам в группе
-            const avgScore = results.length
-                ? Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length)
-                : 0;
+            const avgScore = calculateAverage(
+                results, item => item.score
+            );
 
             // Средний балл в разрезе каждого опросника (БРС, Адаптация, Внеучебка)
             const bySurvey = {};
             allSurveys.forEach(s => {
                 const sRes = results.filter(r => r.surveyId === s.id);
-                bySurvey[s.id] = sRes.length
-                    ? Math.round(sRes.reduce((sum, r) => sum + r.score, 0) / sRes.length)
-                    : 0;
+                bySurvey[s.id] = calculateAverage(
+                    sRes, item => item.score
+                );
             });
 
             return {
@@ -65,9 +76,9 @@ class AnalyticsService {
                 scoresMap[s.id] = found ? found.score : null;
             });
 
-            const avg = userResults.length
-                ? Math.round(userResults.reduce((sum, r) => sum + r.score, 0) / userResults.length)
-                : 0;
+            const avg = calculateAverage(
+                userResults, item => item.score
+            );
 
             // Извлекаем реальные выбранные интересы из теста 'extra'
             const extraRes = userResults.find(r => r.surveyId === 'extra');
@@ -123,13 +134,13 @@ class AnalyticsService {
         const totalTests = summary.reduce((s, g) => s + g.testsPassedCount, 0);
         const activeGroups = summary.filter(g => g.testsPassedCount > 0);
 
-        const avgFacultyScore = activeGroups.length
-            ? Math.round(activeGroups.reduce((s, g) => s + g.avgScore, 0) / activeGroups.length)
-            : 0;
+        const avgFacultyScore = calculateAverage(
+            activeGroups, item => item.avgScore
+        );
 
-        const avgCompletion = summary.length
-            ? Math.round(summary.reduce((s, g) => s + g.completionRate, 0) / summary.length)
-            : 0;
+        const avgCompletion = calculateAverage(
+            summary, item => item.completionRate
+        );
 
         return {
             groupsCount: summary.length,

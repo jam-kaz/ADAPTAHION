@@ -4,8 +4,8 @@
   "description": "Информационная система мониторинга адаптации и активности студентов",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/**/*.test.js",
-    "test:coverage": "node --test --experimental-test-coverage tests/**/*.test.js"
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage"
   },
   "keywords": [
     "student-monitoring",

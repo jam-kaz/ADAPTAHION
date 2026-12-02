@@ -103,21 +103,7 @@ window.sendStudentAppeal = () => {
     }
 };
 
-export function renderStudentView(tab, user, goTab) {
-    const myResults = db.getResultsByUser(user.id);
-    const surveys = db.getSurveys();
-    const events = db.getEvents();
-    const myAppeals = db.getAppealsByUser(user.id);
-    const extraResult = myResults.find(r => r.surveyId === 'extra');
-    const firstAnswer = extraResult && Array.isArray(extraResult.answers) ? extraResult.answers.at(0) : null;
-    const realInterests = Array.isArray(firstAnswer) ? firstAnswer : [];
-
-
-    const avgScore = myResults.length
-        ? Math.round(myResults.reduce((sum, r) => sum + r.score, 0) / myResults.length)
-        : 0;
-
-    if (tab === 'home') {
+function renderStudentHome(events, user, myResults, surveys, myAppeals, avgScore) {
         const eventsHtml = events.slice(0, 2).map(ev => {
             const isReg = db.isUserRegistered(user.id, ev.id);
             return `
@@ -163,9 +149,9 @@ export function renderStudentView(tab, user, goTab) {
                 ${eventsHtml}
             </div>
         `;
-    }
+}
 
-    if (tab === 'events') {
+function renderStudentEvents(events, user) {
         const cards = events.map(ev => {
             const isReg = db.isUserRegistered(user.id, ev.id);
             return `
@@ -184,9 +170,9 @@ export function renderStudentView(tab, user, goTab) {
             ${head('Мероприятия и события', 'Записывайтесь на хакатоны, встречи со стажёрами и мероприятия факультета')}
             <div class="g">${cards}</div>
         `;
-    }
+}
 
-    if (tab === 'surveys') {
+function renderStudentSurveys(surveys, myResults, user) {
         const surveysHtml = surveys.map((s, sIdx) => {
             const saved = myResults.find(r => r.surveyId === s.id);
             const statusBadge = saved
@@ -251,9 +237,9 @@ export function renderStudentView(tab, user, goTab) {
             ${head('Тесты и адаптационные опросы', `Ваши результаты автоматически сохраняются за группой ${user.groupId} и передаются куратору и в деканат.`)}
             ${surveysHtml}
         `;
-    }
+}
 
-    if (tab === 'clubs') {
+function renderStudentClubs() {
         return `
             ${head('Студенческие коллективы', 'Клубы, научные общества и спортивные секции Финуниверситета')}
             <div class="g">
@@ -263,9 +249,9 @@ export function renderStudentView(tab, user, goTab) {
                 ${lk('Творческий центр', 'Вокал, танцы, КВН и театральная студия', 'https://www.fa.ru')}
             </div>
         `;
-    }
+}
 
-    if (tab === 'links') {
+function renderStudentLinks(user) {
         return `
             ${head('Полезные цифровые сервисы', 'Официальные порталы Финансового университета')}
             <div class="g">
@@ -275,9 +261,9 @@ export function renderStudentView(tab, user, goTab) {
                 ${lk('Библиотечно-информационный комплекс', 'library.fa.ru — электронные учебники и статьи', 'http://library.fa.ru')}
             </div>
         `;
-    }
+}
 
-    if (tab === 'profile') {
+function renderStudentProfile(myResults, surveys, user) {
         const resultsRows = myResults.map(r => {
             const sInfo = surveys.find(s => s.id === r.surveyId);
             return `
@@ -321,9 +307,9 @@ export function renderStudentView(tab, user, goTab) {
                 </div>
             </div>
         `;
-    }
+}
 
-    if (tab === 'appeals') {
+function renderStudentAppeals(myAppeals, user) {
         const rows = myAppeals.map(a => `
             <tr>
                 <td><b>${a.topic}</b><div style="font-size:12px;color:var(--mu)">${a.text || ''}</div></td>
@@ -354,7 +340,35 @@ export function renderStudentView(tab, user, goTab) {
                 ` : '<p style="color:var(--mu)">У вас пока нет отправленных обращений.</p>'}
             </div>
         `;
-    }
+}
+
+export function renderStudentView(tab, user, goTab) {
+    const myResults = db.getResultsByUser(user.id);
+    const surveys = db.getSurveys();
+    const events = db.getEvents();
+    const myAppeals = db.getAppealsByUser(user.id);
+    const extraResult = myResults.find(r => r.surveyId === 'extra');
+    const firstAnswer = extraResult && Array.isArray(extraResult.answers) ? extraResult.answers.at(0) : null;
+    const realInterests = Array.isArray(firstAnswer) ? firstAnswer : [];
+
+
+    const avgScore = myResults.length
+        ? Math.round(myResults.reduce((sum, r) => sum + r.score, 0) / myResults.length)
+        : 0;
+
+    if (tab === 'home') return renderStudentHome(events, user, myResults, surveys, myAppeals, avgScore);
+
+    if (tab === 'events') return renderStudentEvents(events, user);
+
+    if (tab === 'surveys') return renderStudentSurveys(surveys, myResults, user);
+
+    if (tab === 'clubs') return renderStudentClubs();
+
+    if (tab === 'links') return renderStudentLinks(user);
+
+    if (tab === 'profile') return renderStudentProfile(myResults, surveys, user);
+
+    if (tab === 'appeals') return renderStudentAppeals(myAppeals, user);
 
     return '';
 }
