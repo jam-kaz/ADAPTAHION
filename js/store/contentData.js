@@ -44,9 +44,3 @@ export const INITIAL_APPEALS = [
     { id: 'app_4', userId: 's_ib25_1', userName: 'Роман Богданов', groupId: 'ИБ25-1', topic: 'Запись в секцию плавания', text: 'Нужна ли медицинская справка для посещения бассейна?', status: 'новое', statusClass: '', date: '19.10.2026' }
 ];
 
-export const PARTNERS = [
-    { name: 'Партнёр Х', active: 0, total: 1000 },
-    { name: 'Яндекс.Практикум', active: 312, total: 1000 },
-    { name: 'VK Education', active: 204, total: 1000 },
-    { name: 'Хакатоны.рф', active: 158, total: 1000 }
-];
