@@ -1,6 +1,7 @@
 import { db } from '../store/db.js';
 import { authService } from '../services/authService.js';
 import { $, T, head, tg, bar, sw, lk } from '../components/uiKit.js';
+import { monitoredSurveySave } from '../monitoring.js';
 
 function calculateSurveyScore(survey, answers) {
     let totalPoints = 0;
@@ -20,7 +21,7 @@ function calculateSurveyScore(survey, answers) {
     return Math.round(totalPoints);
 }
 
-window.submitStudentSurvey = surveyIndex => {
+window.submitStudentSurvey = async surveyIndex => {
     const user = authService.getUser();
     if (!user) return;
 
@@ -51,18 +52,25 @@ window.submitStudentSurvey = surveyIndex => {
     }
 
     const score = calculateSurveyScore(survey, answers);
-    db.saveSurveyResult({
-        userId: user.id,
-        groupId: user.groupId,
-        surveyId: survey.id,
-        score,
-        maxScore: 100,
-        answers
-    });
 
-    T(`Опрос «${survey.title}» сохранён! Ваш результат: ${score}% — данные переданы куратору и в деканат.`);
-    if (typeof window.rerenderCurrentView === 'function') {
-        window.rerenderCurrentView();
+    try {
+        await monitoredSurveySave(() => {
+            return db.saveSurveyResult({
+                userId: user.id,
+                groupId: user.groupId,
+                surveyId: survey.id,
+                score,
+                maxScore: 100,
+                answers
+            });
+        });
+
+        T(`Опрос «${survey.title}» сохранён! Ваш результат: ${score}% — данные переданы куратору и в деканат.`);
+        if (typeof window.rerenderCurrentView === 'function') {
+            window.rerenderCurrentView();
+        }
+    } catch (error) {
+        T('Ошибка сохранения результатов опроса. Попробуйте ещё раз.');
     }
 };
 
