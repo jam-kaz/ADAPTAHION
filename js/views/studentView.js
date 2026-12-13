@@ -28,6 +28,15 @@ window.submitStudentSurvey = async surveyIndex => {
     const surveys = db.getSurveys();
     const survey = surveys[surveyIndex];
     if (!survey) return;
+        // BUG-001: запрет повторной отправки опроса
+    const alreadyPassed = db.getResultsByUser(user.id).some(
+        result => result.surveyId === survey.id
+    );
+
+    if (alreadyPassed) {
+        T('Опрос уже пройден. Повторная отправка недоступна.');
+        return;
+    }
 
     const answers = [];
     for (let qIdx = 0; qIdx < survey.questions.length; qIdx++) {
@@ -53,9 +62,12 @@ window.submitStudentSurvey = async surveyIndex => {
 
     const score = calculateSurveyScore(survey, answers);
 
+
     try {
+        let savedResult;
+
         await monitoredSurveySave(() => {
-            return db.saveSurveyResult({
+            savedResult = db.saveSurveyResult({
                 userId: user.id,
                 groupId: user.groupId,
                 surveyId: survey.id,
@@ -63,7 +75,13 @@ window.submitStudentSurvey = async surveyIndex => {
                 maxScore: 100,
                 answers
             });
+            return savedResult;
         });
+
+        if (savedResult?.ok === false) {
+            T(savedResult.error);
+            return;
+        }
 
         T(`Опрос «${survey.title}» сохранён! Ваш результат: ${score}% — данные переданы куратору и в деканат.`);
         if (typeof window.rerenderCurrentView === 'function') {
@@ -72,6 +90,7 @@ window.submitStudentSurvey = async surveyIndex => {
     } catch (error) {
         T('Ошибка сохранения результатов опроса. Попробуйте ещё раз.');
     }
+
 };
 
 window.toggleStudentEvent = eventId => {
@@ -196,7 +215,7 @@ function renderStudentSurveys(surveys, myResults, user) {
                         const isChecked = Array.isArray(prevAns) && prevAns.includes(opt) ? 'checked' : '';
                         return `
                             <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer">
-                                <input type="checkbox" name="sq_${s.id}_${qIdx}" value="${opt}" ${isChecked} style="width:auto">
+                                <input type="checkbox" name="sq_${s.id}_${qIdx}" value="${opt}" ${isChecked} ${saved ? 'disabled' : ''} style="width:auto">
                                 <span>${opt}</span>
                             </label>
                         `;
@@ -207,7 +226,7 @@ function renderStudentSurveys(surveys, myResults, user) {
                         const isChecked = prevAns === oIdx ? 'checked' : '';
                         return `
                             <label style="display:inline-flex;align-items:center;gap:6px;margin-right:16px;cursor:pointer">
-                                <input type="radio" name="sq_${s.id}_${qIdx}" value="${oIdx}" ${isChecked} style="width:auto">
+                                <input type="radio" name="sq_${s.id}_${qIdx}" value="${oIdx}" ${isChecked} ${saved ? 'disabled' : ''} style="width:auto">
                                 <span>${opt}</span>
                             </label>
                         `;
@@ -232,11 +251,16 @@ function renderStudentSurveys(surveys, myResults, user) {
                         ${statusBadge}
                     </div>
                     ${questionsHtml}
-                    <div style="margin-top:14px">
-                        <button class="b" onclick="submitStudentSurvey(${sIdx})">
-                            ${saved ? 'Обновить ответы и пересчитать балл' : 'Отправить ответы'}
-                        </button>
-                    </div>
+
+                <div style="margin-top:14px">
+                    ${saved
+                        ? '<span style="color:green;font-weight:600">✓ Опрос пройден (повторная отправка недоступна)</span>'
+                        : `<button class="b" onclick="submitStudentSurvey(${sIdx})">
+                            Отправить ответы
+                        </button>`
+                    }
+                </div>
+
                 </div>
             `;
         }).join('');
