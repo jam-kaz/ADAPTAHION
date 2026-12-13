@@ -1,4 +1,4 @@
-//
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareEnvironment } from '../test-support/ref10-env.mjs';
@@ -7,7 +7,7 @@ prepareEnvironment();
 
 const { db } = await import('../js/store/db.js');
 
-test('Результат сохраняется за студентом и обновляется без дубликата', () => {
+test('Результат сохраняется за студентом, повторное прохождение запрещено', () => {
     db.reset();
 
     const u = db.getUsers()
@@ -27,11 +27,14 @@ test('Результат сохраняется за студентом и об�
         answers: [1, 1, 1]
     });
 
-    db.saveSurveyResult({
+    const second = db.saveSurveyResult({
         ...base,
         score: 100,
         answers: [0, 0, 0]
     });
+
+    assert.equal(second.ok, false);
+    assert.equal(second.error, 'Опрос уже пройден');
 
     const results = db.getResultsByUser(u.id);
 
@@ -40,10 +43,10 @@ test('Результат сохраняется за студентом и об�
 
     assert.deepEqual(
         results[0].answers,
-        [0, 0, 0]
+        [1, 1, 1]
     );
 
-    assert.equal(results[0].score, 100);
+    assert.equal(results[0].score, 60);
 
     assert.equal(
         db.getResultsByGroups([u.groupId]).length,

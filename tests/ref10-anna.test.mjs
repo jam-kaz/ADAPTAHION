@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareEnvironment } from '../test-support/ref10-env.mjs';
 prepareEnvironment();
+globalThis.location ??= new URL('http://localhost:8080/');
 const { db } = await import('../js/store/db.js');
 const { renderStudentView } = await import('../js/views/studentView.js');
 const { head, tg } = await import('../js/components/uiKit.js');

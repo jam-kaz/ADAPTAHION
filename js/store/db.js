@@ -68,36 +68,43 @@ class Database {
         return EVENTS;
     }
 
-    // Сохранение или обновление реального результата теста студента
-    saveSurveyResult({ userId, groupId, surveyId, score, maxScore = 100, answers }) {
-        const today = new Date().toLocaleDateString('ru-RU');
-        const existingIdx = this.state.surveyResults.findIndex(
-            r => r.userId === userId && r.surveyId === surveyId
-        );
+  
+// Однократное сохранение результата опроса студента
+saveSurveyResult({ userId, groupId, surveyId, score, maxScore = 100, answers }) {
+    const today = new Date().toLocaleDateString('ru-RU');
 
-        const record = {
-            id: existingIdx >= 0 ? this.state.surveyResults[existingIdx].id : 'res_' + Date.now(),
-            userId,
-            groupId,
-            surveyId,
-            score,
-            maxScore,
-            answers,
-            date: today
+    const existingIdx = this.state.surveyResults.findIndex(
+        r => r.userId === userId && r.surveyId === surveyId
+    );
+
+    // BUG-001: запрет повторного прохождения опроса
+    if (existingIdx >= 0) {
+        return {
+            ok: false,
+            error: 'Опрос уже пройден'
         };
-
-        if (existingIdx >= 0) {
-            this.state.surveyResults[existingIdx] = record;
-        } else {
-            this.state.surveyResults.push(record);
-        }
-
-        const student = USERS.find(u => u.id === userId);
-        const actorName = student ? `${student.name} (${groupId})` : userId;
-        this.addLog(actorName, `Пройден тест «${surveyId}» (${score}/${maxScore}%)`);
-        this.save();
-        return record;
     }
+
+    const record = {
+        id: 'res_' + Date.now(),
+        userId,
+        groupId,
+        surveyId,
+        score,
+        maxScore,
+        answers,
+        date: today
+    };
+
+    this.state.surveyResults.push(record);
+
+    const student = USERS.find(u => u.id === userId);
+    const actorName = student ? `${student.name} (${groupId})` : userId;
+    this.addLog(actorName, `Пройден тест «${surveyId}» (${score}/${maxScore}%)`);
+    this.save();
+    return record;
+}
+  
 
     getResultsByUser(userId) {
         return this.state.surveyResults.filter(r => r.userId === userId);
