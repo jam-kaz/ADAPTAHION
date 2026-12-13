@@ -35,7 +35,6 @@ export const ROLE_CONFIG = {
         tabs: [
             { id: 'summary', label: 'Сводка факультета' },
             { id: 'tests', label: 'Результаты тестов и графики' },
-            { id: 'partners', label: 'Эффективность партнёров' },
             { id: 'reports', label: 'Отчёты' }
         ]
     },
@@ -48,7 +47,7 @@ export const ROLE_CONFIG = {
             { id: 'roles', label: 'Роли и доступы' },
             { id: 'integrations', label: 'Интеграции' },
             { id: 'tracking', label: 'События и согласия' },
-            { id: 'audit', label: 'Журнал и партнёры' }
+            { id: 'audit', label: 'Журнал аудита' }
         ]
     }
 };
