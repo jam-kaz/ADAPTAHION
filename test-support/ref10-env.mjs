@@ -10,10 +10,16 @@ export function prepareEnvironment() {
             clear: () => data.clear()
         };
     }
-
     globalThis.localStorage = storage();
     globalThis.sessionStorage = storage();
-    globalThis.window = {};
+
+    globalThis.location = {
+        hostname: "localhost"
+    };
+
+    globalThis.window = {
+        location: globalThis.location
+    };
 
     globalThis.document = {
         addEventListener() {},
